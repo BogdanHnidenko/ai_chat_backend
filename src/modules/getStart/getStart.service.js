@@ -4,11 +4,11 @@ import { ChatService } from '../chats/chats.service.js'
 import { PresetsService } from '../presets/presets.service.js'
 
 export const GetStartService = {
-  getAllData(id) {
-    const user = UsersService.getById(id)
+  async getAllData(id) {
+    const user = await UsersService.getById(id)
     if (!user) throw new AppError('User not found', 404)
-    const chats = ChatService.getAllChats(id)
-    const presets = PresetsService.getAllByUser(id)
+    const chats = await ChatService.getAllChats(id)
+    const presets = await PresetsService.getAllByUser(id)
 
     return { user, chats, presets }
   },
