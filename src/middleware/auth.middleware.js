@@ -13,6 +13,18 @@ export const authMiddleware = (req, res, next) => {
   )
   if (isPublic) return next()
 
+  // Stream route allows guests (isDemo flag in body) — try to attach the user when a token is present
+  if (req.method === 'POST' && req.path.endsWith('/stream')) {
+    const token = req.headers.authorization
+    if (!token) return next()
+    try {
+      req._user_ = jwt.verify(token, config.jwtSecret)
+    } catch {
+      // ignore invalid token on stream route, treated as guest
+    }
+    return next()
+  }
+
   const token = req.headers.authorization
   const userId = req.query?.userId
   if (!token || !userId) {

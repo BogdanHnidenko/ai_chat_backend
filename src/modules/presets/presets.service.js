@@ -2,23 +2,24 @@ import db from "../../utils/DataBase.js"
 import { v4 as uuidv4 } from 'uuid'
 
 export const PresetsService = {
-  getAllByUser(userId) {
-    return db.prepare('SELECT id, name, description FROM presets WHERE user_id = ? ORDER BY name ASC').all(userId)
+  async getAllByUser(userId) {
+    const { rows } = await db.query('SELECT id, name, description FROM presets WHERE user_id = $1 ORDER BY name ASC', [userId])
+    return rows
   },
 
-  create(userId, name, description = null) {
+  async create(userId, name, description = null) {
     const id = uuidv4()
-    db.prepare('INSERT INTO presets (id, user_id, name, description) VALUES (?, ?, ?, ?)').run(id, userId, name, description)
+    await db.query('INSERT INTO presets (id, user_id, name, description) VALUES ($1, $2, $3, $4)', [id, userId, name, description])
     return { id, name, description }
   },
 
-  update(id, userId, { name, description }) {
-    const result = db.prepare('UPDATE presets SET name = COALESCE(?, name), description = COALESCE(?, description) WHERE id = ? AND user_id = ?').run(name ?? null, description ?? null, id, userId)
-    return result.changes > 0
+  async update(id, userId, { name, description }) {
+    const result = await db.query('UPDATE presets SET name = COALESCE($1, name), description = COALESCE($2, description) WHERE id = $3 AND user_id = $4', [name ?? null, description ?? null, id, userId])
+    return result.rowCount > 0
   },
 
-  delete(id, userId) {
-    const result = db.prepare('DELETE FROM presets WHERE id = ? AND user_id = ?').run(id, userId)
-    return result.changes > 0
+  async delete(id, userId) {
+    const result = await db.query('DELETE FROM presets WHERE id = $1 AND user_id = $2', [id, userId])
+    return result.rowCount > 0
   },
 }

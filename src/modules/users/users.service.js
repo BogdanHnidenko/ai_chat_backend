@@ -2,22 +2,24 @@ import db from "../../utils/DataBase.js"
 import { v4 as uuidv4 } from 'uuid'
 
 export const UsersService = {
-  getAll() {
-    return db.prepare('SELECT id, name, email, created_at FROM users').all()
+  async getAll() {
+    const { rows } = await db.query('SELECT id, name, email, created_at FROM users')
+    return rows
   },
 
-  getById(id) {
-    return db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(id)
+  async getById(id) {
+    const { rows } = await db.query('SELECT id, name, email FROM users WHERE id = $1', [id])
+    return rows[0]
   },
 
-  create({ name, email }) {
+  async create({ name, email }) {
     const id = uuidv4()
-    db.prepare('INSERT INTO users (id, name, email) VALUES (?, ?, ?)').run(id, name, email)
+    await db.query('INSERT INTO users (id, name, email) VALUES ($1, $2, $3)', [id, name, email])
     return { id, name, email }
   },
 
-  findByEmail(email) {
-    const row = db.prepare('SELECT id FROM users WHERE email = ?').get(email)
-    return row?.id ?? null
+  async findByEmail(email) {
+    const { rows } = await db.query('SELECT id FROM users WHERE email = $1', [email])
+    return rows[0]?.id ?? null
   },
 }

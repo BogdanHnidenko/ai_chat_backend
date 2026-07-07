@@ -12,13 +12,15 @@ export const syncChatsSchema = z.object({
   chats: z.array(z.object({
     id: z.string(),
     title: z.string().max(255).optional(),
-    created_at: z.string().optional(),
+    createdAt: z.string().optional(),
   })),
   messages: z.array(z.object({
-    id: z.string(),
-    chat_id: z.string(),
-    role: z.string(),
+    chatId: z.string(),
+    role: z.enum(['user', 'ai']),
     content: z.string(),
-    created_at: z.string().optional(),
+    createdAt: z.string().optional(),
+    like: z.boolean().optional(),
+    dislike: z.boolean().optional(),
   })),
 })
+

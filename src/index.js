@@ -14,6 +14,7 @@ import messageRouter from './modules/message/message.router.js'
 import authRouter from './modules/auth/auth.router.js'
 import getStartRouter from './modules/getStart/getStart.router.js'
 import presetsRouter from './modules/presets/presets.router.js'
+import chatsRouter from './modules/chats/chats.router.js'
 
 import { initDB } from './utils/DataBase.js'
 
@@ -32,12 +33,19 @@ app.use(authMiddleware)
 app.use('/api/getStart', getStartRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/users', usersRouter)
+app.use('/api/chats', chatsRouter)
 app.use('/api/message', messageRouter)
 app.use('/api/presets', presetsRouter)
 // error handler — завжди останній
 app.use(errorMiddleware)
 
-app.listen(config.port, () => {
-  initDB()
-  logger.info(`Server running on port ${config.port}`)
-})
+initDB()
+  .then(() => {
+    app.listen(config.port, () => {
+      logger.info(`Server running on port ${config.port}`)
+    })
+  })
+  .catch((err) => {
+    logger.error(err, 'Failed to initialize database')
+    process.exit(1)
+  })
